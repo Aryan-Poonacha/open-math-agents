@@ -15,6 +15,12 @@ class ProofLenTest(unittest.TestCase):
     def test_comment_marker_inside_string_is_not_a_comment(self):
         self.assertEqual(prooflen.strip('s := "-- x /- y" ++ t'), 's:="--x/-y"++t')
 
+    def test_copy_spans_between_comment_and_string_delimiters(self):
+        src = r'α/-"-- /- inner -/ end -/ β-- tail' + '\n' + r'"escaped \" /- --" ω/-unfinished'
+        expected = 'α β\n' + r'"escaped \" /- --" ω'
+        self.assertEqual(prooflen.strip(src, keep_whitespace=True), expected)
+        self.assertEqual(prooflen.strip(src), expected.replace(' ', '').replace('\n', ''))
+
     def test_thresholds(self):
         self.assertTrue(prooflen.shorter(1000, 950))       # exactly 5% and 50 characters
         self.assertFalse(prooflen.shorter(1000, 951))      # under 5%
